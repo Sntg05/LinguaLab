@@ -9,6 +9,7 @@ import { elanEs } from "./features/elan.es";
 import { languagesEs } from "./features/languages.es";
 import { qualitativeEs } from "./features/qualitative.es";
 import { compareEs } from "./features/compare.es";
+import { geometryEs } from "./features/geometry.es";
 import { posEs } from "./features/pos.es";
 import { statisticsEs } from "./features/statistics.es";
 import { acousticEs } from "./features/acoustic.es";
@@ -22,6 +23,7 @@ export const es = {
   "nav.languages": "Lenguas de Colombia",
   "nav.elan": "ELAN ↔ TextGrid",
   "nav.experiments": "Experimentos",
+  "nav.geometry": "Geometría de rasgos",
   "nav.qualitative": "Análisis cualitativo",
   "nav.statistics": "Estadística",
   "nav.ipa": "FonoLab",
@@ -550,6 +552,7 @@ export const es = {
   ...qualitativeEs,
   ...compareEs,
   ...posEs,
+  ...geometryEs,
   ...statisticsEs,
   ...languagesEs,
   ...acousticEs,

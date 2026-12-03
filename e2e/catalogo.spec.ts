@@ -81,8 +81,9 @@ test("filtrar por lengua deja fuera las herramientas independientes de la lengua
 
   await page.locator(LANGUAGE).selectOption("es");
 
-  // FonoLab, ArborLab, la Estacion textual, Ortografia a AFI y el fonemizador.
-  await expect(cardsFor(page)).toHaveCount(5);
+  // FonoLab, ArborLab, la Estacion textual, Ortografia a AFI, el fonemizador y la
+  // geometria de rasgos.
+  await expect(cardsFor(page)).toHaveCount(6);
   await expect(page.locator(CARD).filter({ hasText: "Visor de audio y TextGrid" })).toBeHidden();
 });
 
@@ -146,10 +147,10 @@ test("el estado vacio explica por que no coincide nada", async ({ page }) => {
 test("el catalogo en ingles filtra con sus propias etiquetas", async ({ page }) => {
   await page.goto("/en/catalogo");
 
-  // Doce: las nueve de antes, el conversor ELAN, que corre en el navegador, el
-  // análisis cualitativo (T7) y la estadística (T6).
+  // Trece: las nueve de antes, el conversor ELAN, que corre en el navegador, el
+  // análisis cualitativo (T7), la estadística (T6) y la geometría de rasgos (S15).
   await page.locator(INTEGRATION).selectOption("embedded");
-  await expect(cardsFor(page)).toHaveCount(12);
+  await expect(cardsFor(page)).toHaveCount(13);
 
   await page.locator(AREA).selectOption("fonetica");
   await expect(cardsFor(page)).toHaveCount(2);

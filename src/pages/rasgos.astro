@@ -1,0 +1,16 @@
+---
+import TheoryNote from "../components/TheoryNote.astro";
+import GeometryLab from "../components/GeometryLab.astro";
+import Base from "../layouts/Base.astro";
+import { t } from "../i18n";
+---
+
+<Base
+  locale="es"
+  path="/rasgos"
+  title={t("es", "geo.meta.title")}
+  description={t("es", "geo.meta.description")}
+>
+  <GeometryLab locale="es" />
+  <TheoryNote locale="es" tools={["feature-geometry"]} />
+</Base>

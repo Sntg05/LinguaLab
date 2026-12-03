@@ -1,30 +1,30 @@
 {
   "$comment": "Generado por `npm run status:measure`. No se edita a mano: los documentos citan este archivo en vez de copiar las cifras.",
   "version": "3.1.0",
-  "commit": "9828758 (con cambios sin commitear)",
-  "measuredAt": "2026-11-20",
+  "commit": "7b8af98 (con cambios sin commitear)",
+  "measuredAt": "2026-12-03",
   "unitTests": {
-    "tests": 2153,
-    "passed": 2153,
-    "files": 131
+    "tests": 2220,
+    "passed": 2220,
+    "files": 137
   },
   "e2e": {
-    "tests": 259,
-    "files": 16
+    "tests": 272,
+    "files": 17
   },
   "hexagon": {
-    "modules": 445,
-    "dependencies": 1078
+    "modules": 473,
+    "dependencies": 1159
   },
   "lint": {
     "errors": 0,
-    "warnings": 59
+    "warnings": 67
   },
   "build": {
-    "pages": 35,
-    "files": 172,
-    "bytes": 27623517,
-    "worstPageKbGz": 43.2,
+    "pages": 37,
+    "files": 177,
+    "bytes": 27816425,
+    "worstPageKbGz": 43.3,
     "worstPage": "visualizador/index.html",
     "enginesMb": {
       "pyodide": 13.04,

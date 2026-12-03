@@ -1,6 +1,6 @@
 ---
 status: current
-updated: 2026-11-20
+updated: 2026-12-03
 ---
 
 # Traspaso vigente: rework v4
@@ -199,6 +199,7 @@ desde `public/`, regla 9 de §3. Si se puede escribir en menos de ~200 líneas p
 | T6 Estadística cuantitativa | **hecha** (L44–L49, L52) | — | — |
 | T8 Diseño | **cerrada sin cambios**: el dueño rechazó las tres maquetas (L54) | — | — |
 | T16 Etiquetado POS | **hecha** (L56): 97,83 % es, 94,03 % en | — | — |
+| T18–T19 Geometría de rasgos (S15) | **hecha** (L59–L60): `/rasgos`, español e inglés | — | — |
 | T17 NER | pendiente | un corpus con licencia abierta verificada | grande |
 | T10 Cierre | verificador independiente corrido el 2026-11-20 (L57); falta la decisión de fusionar | el dueño | pequeña |
 

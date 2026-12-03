@@ -450,6 +450,42 @@
       "source": "Proceedings of the Ninth International Conference on Language Resources and Evaluation (LREC'14)",
       "url": "https://aclanthology.org/L14-1067/",
       "verifiedOn": "2026-11-20"
+    },
+    {
+      "id": "clements1985",
+      "authors": "Clements, G. N.",
+      "year": 1985,
+      "title": "The geometry of phonological features",
+      "source": "Phonology Yearbook, 2, 225–252",
+      "doi": "10.1017/S0952675700000440",
+      "verifiedOn": "2026-12-03"
+    },
+    {
+      "id": "mccarthy1988",
+      "authors": "McCarthy, J. J.",
+      "year": 1988,
+      "title": "Feature geometry and dependency: A review",
+      "source": "Phonetica, 45(2–4), 84–108",
+      "doi": "10.1159/000261820",
+      "verifiedOn": "2026-12-03"
+    },
+    {
+      "id": "odden2005",
+      "authors": "Odden, D.",
+      "year": 2005,
+      "title": "Introducing phonology",
+      "source": "Cambridge University Press",
+      "doi": "10.1017/CBO9780511808869",
+      "verifiedOn": "2026-12-03"
+    },
+    {
+      "id": "hayes2009",
+      "authors": "Hayes, B.",
+      "year": 2009,
+      "title": "Introductory phonology",
+      "source": "Wiley-Blackwell",
+      "url": "https://www.wiley.com/en-us/Introductory+Phonology-p-9781405184113",
+      "verifiedOn": "2026-12-03"
     }
   ]
 }
