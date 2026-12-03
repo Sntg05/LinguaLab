@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-11-17
+updated: 2026-12-03
 ---
 
 # Rework v4: cada herramienta con su teoría, sus motores y su validación
@@ -58,6 +58,20 @@ validar: **Praat 6.4.06** y **R 4.3.3**.
   propio, y concordancias por documento; los resultados se descargan y se leen de vuelta en una prueba.
   Supuesto, sin pedir: la comparación entra como una sección nueva de la estación; la reorganización
   completa de su interfaz y el etiquetado POS/NER de la misma propuesta (L40) quedan para después.
+- **S15 (geometría de rasgos, 2026-12-03).** Textual (L58): «revisa los artifacts, ahí hay una plataforma
+  pedagógica que es para hacer geometría de la fonología del español, me gustaría que lo mejoraras y lo
+  implementaras en la webapp lingualab, incluye el inglés para que sea igualmente didáctico y acude a las
+  prácticas de código, organización y estética de la página web». La fuente es el artifact «Árboles de
+  rasgos del español» (secciones Aprende, Construye paso a paso, Explora y compara, Practica, Fuentes; 24
+  fonemas del español con subsistemas distinguidor/seseante y yeísta). Hecho cuando: una página del sitio,
+  en español y en inglés, enseña la geometría de rasgos con los fonemas del español **y** los del inglés;
+  conserva las cinco secciones del artifact; el modelo y los inventarios viven en el núcleo con pruebas
+  (cada árbol bien formado, ningún par de fonemas con el mismo árbol salvo los que se declaran); cada valor
+  que no sale de una fuente verificada lleva la marca «revisar»; la teoría y las referencias verificadas
+  van en `tools.json`; pasa axe y la e2e. Supuestos, sin pedir: la mejora principal es una sección de
+  **procesos** (asimilación de lugar, debucalización, asimilación de sonoridad) dibujados como
+  propagación y desasociación de nodos, que es lo que la geometría explica y el artifact solo mencionaba;
+  los árboles se exportan a SVG y PNG como en ArborLab.
 - **S11 (diseño).** «me gusta mucho el front pero puedes hacerlo mejor, revisa páginas parecidas y copia
   diseños o escanea repositorios de diseño para que sea más llamativa, intuitiva y útil para los
   estudiantes».
@@ -105,6 +119,8 @@ Se preguntan de a una, al empezar la fase que las necesita.
 | T15 | S13 | Sección «Comparar documentos» en la estación, exportaciones leídas de vuelta, e2e y axe | inline | hecha | commit siguiente (L42) |
 | T16 | S14 | Etiquetado POS (UPOS) en la estación: perceptrón promediado entrenado con UD AnCora (es) y EWT (en), medido con sus conjuntos de prueba; modelo servido bajo demanda | inline | hecha (L56) | commit de L56 |
 | T17 | S14 | NER | — | pendiente: falta un corpus de entidades con licencia abierta verificada | — |
+| T18 | S15 | Modelo de geometría de rasgos en el núcleo (aplanado, diferencias, pasos del constructor, buena formación, propagación y desasociación) e inventarios del español y del inglés con sus pruebas | inline | hecha (L59) | commit de L59 |
+| T19 | S15 | Página `/rasgos` (es y en): Aprende, Construye, Explora, Procesos, Practica, Fuentes; teoría y referencias; e2e y axe | inline | pendiente | — |
 | T10 | S1–S14 | Puerta completa, verificación independiente, traspaso | verificador | hecha (L57); falta la decisión del dueño de fusionar | commit de L57 |
 
 ## Log
@@ -660,3 +676,20 @@ Se preguntan de a una, al empezar la fase que las necesita.
   fallo, el CSV ya no exporta resultados viejos. Avisos sin corregir: V de una tabla 2×2 con N = 2 da NaN
   (ya pasaba antes); grupos casi constantes tardan ~7 s en el intervalo de d; «Al» con mayúscula se separa
   aunque sea nombre propio; siglas como «O.N.U.» se parten. Puerta completa y e2e en verde después.
+- **L58 (2026-12-03). Pedido del dueño, textual:** «revisa los artifacts, ahí hay una plataforma pedagógica
+  que es para hacer geometría de la fonología del español, me gustaría que lo mejoraras y lo implementaras
+  en la webapp lingualab, incluye el inglés para que sea igualmente didáctico y acude a las prácticas de
+  código, organización y estética de la página web». Se leyó el artifact «Árboles de rasgos del español»
+  (el «borrador» es idéntico). Plan: S15, T18 (núcleo) y T19 (página). Referencias verificadas al abrirlas:
+  Clements (1985) y McCarthy (1988) en Crossref; Odden (2005) en Crossref; Hayes (2009) en la página de
+  Wiley. No se pudieron abrir (Cloudflare) la página de la NGLE ni la de Clements y Hume (1995), así que
+  no se citan; el manual del curso que usa el artifact no es público y tampoco se cita: los valores que
+  dependían solo de él llevan la marca «revisar» con el razonamiento.
+- **L59 (2026-12-03). T18: modelo e inventarios en el núcleo** (`packages/core/src/phonology/`). Rojo: la
+  suite sin el módulo. Árbol tipado (raíz, laringe, articuladores con sus dependientes, modo), aplanado con
+  claves estables, diferencias, ocho restricciones de buena formación, pasos del constructor, propagación de
+  los nodos de lugar y laríngeo, y siete ejemplos de procesos cuya salida se calcula y se compara con un
+  fonema real. Español: los 24 fonemas del artifact con sus subsistemas. Inglés: 24 consonantes y 11
+  vocales con la misma convención por clase; añade [glotis extendida] (/h/, sin nodo de lugar) y [tenso]
+  bajo [dorsal]. La prueba de unicidad decidió dos cosas: /ɾ/ y /r/ solo se separan por [continuo], y /j w/
+  solo por no especificar [tenso] frente a /i u/ (su diferencia real es la posición en la sílaba).

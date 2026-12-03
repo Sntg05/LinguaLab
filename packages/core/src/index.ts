@@ -23,6 +23,8 @@ export * from "./data/index";
 // Contratos de salida hacia el mundo exterior (adaptadores secundarios).
 export * from "./ports/index";
 export * from "./g2p/index";
+// Geometría de rasgos del español y del inglés.
+export * from "./phonology/index";
 // Análisis cualitativo: códigos, segmentos, coocurrencias y acuerdo.
 export * from "./pos/index";
 export * from "./qualitative/index";
