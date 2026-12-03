@@ -11,6 +11,7 @@ import {
   type PosTaggerPort,
   parsePosModel,
   type Result,
+  tagRequiringVerb,
   tagTokens,
 } from "@lingualab/core";
 
@@ -58,12 +59,17 @@ export function createPosTagger(options: PosTaggerOptions): PosTaggerPort {
 
   return {
     listLanguages: () => LANGUAGES,
-    tag: async (tokens, languageCode) => {
+    tag: async (tokens, languageCode, tagOptions) => {
       if (!(LANGUAGES as readonly string[]).includes(languageCode)) {
         return err({ code: "unsupported-language", languageCode });
       }
       const model = await load(languageCode);
-      return model.ok ? ok(tagTokens(model.value, tokens)) : model;
+      if (!model.ok) return model;
+      return ok(
+        tagOptions?.requireVerb === true
+          ? tagRequiringVerb(model.value, tokens)
+          : tagTokens(model.value, tokens),
+      );
     },
   };
 }

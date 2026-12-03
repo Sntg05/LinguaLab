@@ -72,6 +72,8 @@ function displayLabel(node: TreeNode): string {
 
 export interface LayoutOptions {
   gap?: number;
+  /** Ancho de un rótulo; por omisión, `measureLabel` (la tipografía del lienzo de ArborLab). */
+  measure?: (label: string) => number;
   config?: Partial<LayoutConfig>;
 }
 
@@ -89,7 +91,7 @@ export function layoutTree(root: TreeNode, options: LayoutOptions = {}): Layout 
     parent,
     x: 0,
     y: 0,
-    width: measureLabel(displayLabel(node)),
+    width: (options.measure ?? measureLabel)(displayLabel(node)),
     subtreeWidth: 0,
     children: [],
   });

@@ -72,6 +72,12 @@ validar: **Praat 6.4.06** y **R 4.3.3**.
   **procesos** (asimilación de lugar, debucalización, asimilación de sonoridad) dibujados como
   propagación y desasociación de nodos, que es lo que la geometría explica y el artifact solo mencionaba;
   los árboles se exportan a SVG y PNG como en ArborLab.
+- **S16 (árbol en vivo en la portada, 2026-12-03).** Textual (L61): «es posible que en la página portada,
+  cuando se ve el ejemplo de fonologización o fonemización y justo debajo se vea el árbol sintáctico, se
+  pueda hacer que se modifique ambas en tiempo real?» y, tras la propuesta, «Sí, implementarlo». Hecho
+  cuando: al escribir en el recuadro de la portada cambian la transcripción y el árbol de constituyentes;
+  el árbol sale del etiquetador POS y de reglas para oraciones simples; el modelo se pide con la primera
+  tecla y no al abrir la página; una oración fuera de las reglas se explica en vez de dibujarse mal.
 - **S11 (diseño).** «me gusta mucho el front pero puedes hacerlo mejor, revisa páginas parecidas y copia
   diseños o escanea repositorios de diseño para que sea más llamativa, intuitiva y útil para los
   estudiantes».
@@ -121,6 +127,7 @@ Se preguntan de a una, al empezar la fase que las necesita.
 | T17 | S14 | NER | — | pendiente: falta un corpus de entidades con licencia abierta verificada | — |
 | T18 | S15 | Modelo de geometría de rasgos en el núcleo (aplanado, diferencias, pasos del constructor, buena formación, propagación y desasociación) e inventarios del español y del inglés con sus pruebas | inline | hecha (L59) | commit de L59 |
 | T19 | S15 | Página `/rasgos` (es y en): Aprende, Construye, Explora, Procesos, Practica, Fuentes; teoría y referencias; e2e y axe | inline | hecha (L60) | commit de L60 |
+| T20 | S16 | Árbol en vivo en la portada: reglas de constituyentes en el núcleo, etiquetado con verbo obligatorio, disposición de ArborLab con medida propia, e2e y axe | inline | hecha (L61) | commit de L61 |
 | T10 | S1–S14 | Puerta completa, verificación independiente, traspaso | verificador | hecha (L57); falta la decisión del dueño de fusionar | commit de L57 |
 
 ## Log
@@ -703,3 +710,16 @@ Se preguntan de a una, al empezar la fase que las necesita.
   teoría y cinco referencias verificadas. Puertas: `verify:all` en verde; e2e completa 270 de 272, las dos
   que fallaron contaban las fichas del catálogo y se actualizaron (una herramienta más); `catalogo.spec.ts`
   y `geometry.spec.ts` en verde después.
+- **L61 (2026-12-03). S16 y T20: el árbol de la portada sigue a la frase.** Pedido del dueño, textual: «es
+  posible que en la página portada, cuando se ve el ejemplo de fonologización o fonemización y justo debajo
+  se vea el árbol sintáctico, se pueda hacer que se modifique ambas en tiempo real?»; elegida la propuesta
+  del etiquetador más reglas («Sí, implementarlo»). `chunkSentence` (núcleo, `syntax/`) aplica S → (SN) SV,
+  SN, SP, SV y SAdj sobre UPOS y devuelve la palabra donde se detiene cuando no puede seguir. El sondeo con
+  el modelo real mostró que, sin contexto, el etiquetador lee verbos ambiguos como adjetivo o sustantivo
+  («el perro come carne» → DET NOUN ADJ NOUN); `tagRequiringVerb` prueba el verbo en cada palabra fuera
+  del diccionario seguro y elige la lectura con más votos del propio modelo (opción `requireVerb` del
+  puerto). `layoutTree` de ArborLab admite una medida de rótulos propia (opción nueva, sin cambiar lo
+  existente). El dibujo inicial lo escribe el servidor con el mismo cálculo. Rojo: las pruebas del núcleo
+  sin el módulo, la del adaptador sin la opción. e2e `home.spec.ts` (el modelo se pide una sola vez y solo
+  al escribir; coordinación explicada; axe) y puerta completa en verde. Límite declarado en la página: solo
+  oraciones simples, y el árbol puede equivocarse si el etiquetador se equivoca.

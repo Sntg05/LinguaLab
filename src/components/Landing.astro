@@ -23,6 +23,7 @@ import { TOOL_HIGHLIGHTS } from "../data/tool-highlights";
 import { TREE_EXAMPLES } from "../data/trees/examples";
 import { localePath, t, type Locale, type MessageKey } from "../i18n";
 import { transcribe, diffRuns } from "../scripts/home/transcriber";
+import { heroLayout, PHRASE_LABELS, type LiveTreeStrings } from "../scripts/home/syntax";
 import PhonemeOfDay from "./PhonemeOfDay.astro";
 
 interface Props {
@@ -81,11 +82,16 @@ const hero = es
       secondary: "See the full catalog",
     };
 
-/* The default sentence is analysed twice in the hero: transcribed by the
-   engine and parsed in the tree. The tree is static, so it names its sentence. */
+/* La frase del recuadro se analiza dos veces: el motor la transcribe y el árbol
+   la dibuja. El primer dibujo lo escribe el servidor con el mismo cálculo que
+   usa la página al escribir (`scripts/home/syntax.ts`), así no cambia de
+   aspecto con la primera tecla. */
 const SENTENCE = "la lluvia cae";
 const initial = transcribe(SENTENCE);
 const initialRuns = diffRuns(initial.phonemic, initial.phonetic);
+const labels = PHRASE_LABELS[locale];
+const INITIAL_TREE = `[S [${labels.NP} [Det la] [N lluvia]] [${labels.VP} [V cae]]]`;
+const initialTree = heroLayout(INITIAL_TREE);
 
 const lab = es
   ? {
@@ -95,10 +101,8 @@ const lab = es
       phonetic: "Fonética",
       note: "Resaltado: lo que cambia la capa alofónica. Tabla de demostración de español latinoamericano con yeísmo.",
       open: "Abrir Ortografía a AFI",
-      treeCaption: `Constituyentes de «${SENTENCE}»`,
-      treeLabel: `Árbol de constituyentes: [S [SN [Det la] [N lluvia]] [SV [V cae]]]`,
-      np: "SN",
-      vp: "SV",
+      treeLabel: "Árbol de constituyentes:",
+      drawInArbor: "Dibujarla en ArborLab",
     }
   : {
       title: "Try it: from spelling to IPA",
@@ -107,11 +111,34 @@ const lab = es
       phonetic: "Phonetic",
       note: "Highlighted: what the allophonic layer changes. Latin American Spanish demo table with yeísmo.",
       open: "Open Spelling to IPA",
-      treeCaption: `Constituents of «${SENTENCE}»`,
-      treeLabel: `Constituency tree: [S [NP [Det la] [N lluvia]] [VP [V cae]]]`,
-      np: "NP",
-      vp: "VP",
+      treeLabel: "Constituency tree:",
+      drawInArbor: "Draw it in ArborLab",
     };
+
+const treeStrings: LiveTreeStrings = es
+  ? {
+      loading: "Analizando la oración… la primera vez se descarga el etiquetador (cerca de 1 MB).",
+      caption: "Constituyentes de «{sentence}».",
+      automatic: "Árbol automático: categorías del etiquetador y reglas para oraciones simples; puede equivocarse.",
+      contraction: "«{word}» se separa en dos palabras.",
+      empty: "Escribe una oración para ver su árbol.",
+      noVerb: "No encontré un verbo en «{sentence}»: sin verbo no hay SV que dibujar.",
+      unsupported:
+        "Las reglas sencillas de este árbol (S → SN SV) no llegan hasta «{word}»: las coordinadas, las subordinadas y otros órdenes se dibujan a mano.",
+      unavailable: "No se pudo descargar el etiquetador: el árbol no se actualiza.",
+    }
+  : {
+      loading: "Analysing the sentence… the first time, the tagger downloads (about 1 MB).",
+      caption: "Constituents of «{sentence}».",
+      automatic: "Automatic tree: tagger categories and rules for simple sentences; it can be wrong.",
+      contraction: "«{word}» splits into two words.",
+      empty: "Type a sentence to see its tree.",
+      noVerb: "I found no verb in «{sentence}»: without a verb there is no VP to draw.",
+      unsupported:
+        "This tree's simple rules (S → NP VP) do not reach «{word}»: coordinated and subordinate clauses and other word orders are drawn by hand.",
+      unavailable: "The tagger could not be downloaded: the tree is not updated.",
+    };
+const initialCaption = `${treeStrings.caption.replace("{sentence}", SENTENCE)} ${treeStrings.automatic}`;
 
 /* ---- Facts: every value derived ---- */
 const facts: { label: string; value: number }[] = es
@@ -205,28 +232,35 @@ const newTab = t(locale, "catalog.externalNewTab");
       </dl>
       <p class="lab__note">{lab.note}</p>
 
-      <figure class="lab__tree">
-        <svg viewBox="0 0 300 172" role="img" aria-label={lab.treeLabel}>
+      <figure
+        class="lab__tree"
+        data-live-tree
+        data-live-tree-label={lab.treeLabel}
+        data-live-tree-strings={JSON.stringify(treeStrings)}
+      >
+        <svg
+          viewBox={`0 0 ${initialTree.width} ${initialTree.height}`}
+          width={initialTree.width}
+          height={initialTree.height}
+          role="img"
+          aria-label={`${lab.treeLabel} ${INITIAL_TREE}`}
+        >
           <g class="tree__edges">
-            <path d="M150 26 L88 52 M150 26 L222 52"></path>
-            <path d="M88 72 L54 98 M88 72 L122 98 M222 72 L222 98"></path>
-            <path d="M54 118 L54 138 M122 118 L122 138 M222 118 L222 138" class="tree__lex"></path>
+            {
+              initialTree.edges.map((edge) => (
+                <path d={`M${edge.x1} ${edge.y1} L${edge.x2} ${edge.y2}`} class={edge.lexical ? "tree__lex" : undefined} />
+              ))
+            }
           </g>
           <g class="tree__nodes" text-anchor="middle">
-            <text x="150" y="20">S</text>
-            <text x="88" y="66">{lab.np}</text>
-            <text x="222" y="66">{lab.vp}</text>
-            <text x="54" y="112">Det</text>
-            <text x="122" y="112">N</text>
-            <text x="222" y="112">V</text>
+            {initialTree.labels.filter((item) => !item.leaf).map((item) => <text x={item.x} y={item.y}>{item.text}</text>)}
           </g>
           <g class="tree__leaves" text-anchor="middle">
-            <text x="54" y="158">la</text>
-            <text x="122" y="158">lluvia</text>
-            <text x="222" y="158">cae</text>
+            {initialTree.labels.filter((item) => item.leaf).map((item) => <text x={item.x} y={item.y}>{item.text}</text>)}
           </g>
         </svg>
-        <figcaption>{lab.treeCaption}</figcaption>
+        <figcaption aria-live="polite" data-live-tree-caption>{initialCaption}</figcaption>
+        <a class="lab__arbor" href={localePath(locale, "/arboles")} data-live-tree-open hidden>{lab.drawInArbor}</a>
       </figure>
 
       <a class="lab__open" href={localePath(locale, "/ortografia")}>{lab.open}</a>
@@ -394,9 +428,11 @@ const newTab = t(locale, "catalog.externalNewTab");
 
 <script>
   import { initTranscriber } from "../scripts/home/transcriber";
+  import { initLiveTree } from "../scripts/home/live-tree";
   import { safeInit } from "../scripts/core/safe";
 
   safeInit("landing transcriber", initTranscriber);
+  safeInit("landing live tree", initLiveTree);
 </script>
 
 <style>
@@ -544,37 +580,59 @@ const newTab = t(locale, "catalog.externalNewTab");
     border-radius: var(--radius-m);
   }
 
+  /* A su tamaño natural, sin pasar del recuadro: una oración larga se encoge,
+     una corta no se agranda. */
   .lab__tree svg {
     display: block;
-    width: 100%;
-    max-width: 22rem;
+    max-width: 100%;
     height: auto;
     margin-inline: auto;
   }
 
-  .tree__edges path {
+  .lab__tree :global(.tree__edges path) {
     fill: none;
     stroke: var(--line-strong);
     stroke-width: 1.5;
     stroke-linecap: round;
   }
 
-  .tree__edges .tree__lex {
+  .lab__tree :global(.tree__edges .tree__lex) {
     stroke-dasharray: 2 4;
   }
 
-  .tree__nodes text {
+  .lab__tree :global(.tree__nodes text) {
     font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 700;
     fill: var(--accent);
   }
 
-  .tree__leaves text {
+  .lab__tree :global(.tree__leaves text) {
     font-family: var(--font-sans);
     font-size: 15px;
     font-style: italic;
     fill: var(--ink);
+  }
+
+  .lab__tree svg[hidden] {
+    display: none;
+  }
+
+  /* Mientras se etiqueta, el árbol anterior se atenúa: ya no corresponde a lo escrito. */
+  .lab__tree[data-state="busy"] svg {
+    opacity: 0.45;
+  }
+
+  .lab__arbor {
+    display: block;
+    margin-block-start: var(--space-3xs);
+    font-size: var(--step--2);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .lab__arbor[hidden] {
+    display: none;
   }
 
   .lab__tree figcaption {
