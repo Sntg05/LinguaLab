@@ -1,4 +1,12 @@
-import { isErr, isOk, serializePosModel, trainPosModel } from "@lingualab/core";
+import {
+  isErr,
+  isOk,
+  parsePosModel,
+  serializePosModel,
+  tagRequiringVerb,
+  tagTokens,
+  trainPosModel,
+} from "@lingualab/core";
 import { describe, expect, it } from "vitest";
 import { createPosTagger } from "./pos-tagger";
 
@@ -71,5 +79,17 @@ describe("etiquetador POS en el navegador", () => {
       fetch: fakeFetch(200, "<html>").fetchFn,
     }).tag(["el"], "es");
     expect(isErr(result) && result.error.code).toBe("model-unavailable");
+  });
+
+  it("con requireVerb devuelve lo mismo que tagRequiringVerb del núcleo, y sin él, lo de siempre", async () => {
+    const tagger = createPosTagger({ baseUrl: "/pos/v", fetch: fakeFetch().fetchFn });
+    const parsed = parsePosModel(MODEL);
+    if (!parsed.ok) throw new Error("modelo");
+    const tokens = ["la", "gata"];
+    const plain = await tagger.tag(tokens, "es");
+    const required = await tagger.tag(tokens, "es", { requireVerb: true });
+    expect(isOk(plain) && plain.value).toEqual(tagTokens(parsed.value, tokens));
+    expect(isOk(required) && required.value).toEqual(tagRequiringVerb(parsed.value, tokens));
+    expect(isOk(required) && required.value).toContain("VERB");
   });
 });

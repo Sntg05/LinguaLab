@@ -1,20 +1,20 @@
 {
   "$comment": "Generado por `npm run status:measure`. No se edita a mano: los documentos citan este archivo en vez de copiar las cifras.",
   "version": "3.1.0",
-  "commit": "7b8af98 (con cambios sin commitear)",
+  "commit": "b892520 (con cambios sin commitear)",
   "measuredAt": "2026-12-03",
   "unitTests": {
-    "tests": 2220,
-    "passed": 2220,
-    "files": 137
+    "tests": 2241,
+    "passed": 2241,
+    "files": 139
   },
   "e2e": {
-    "tests": 272,
-    "files": 17
+    "tests": 274,
+    "files": 18
   },
   "hexagon": {
-    "modules": 473,
-    "dependencies": 1159
+    "modules": 479,
+    "dependencies": 1175
   },
   "lint": {
     "errors": 0,
@@ -22,8 +22,8 @@
   },
   "build": {
     "pages": 37,
-    "files": 177,
-    "bytes": 27816425,
+    "files": 178,
+    "bytes": 27826238,
     "worstPageKbGz": 43.3,
     "worstPage": "visualizador/index.html",
     "enginesMb": {

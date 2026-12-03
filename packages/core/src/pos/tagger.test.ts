@@ -3,6 +3,7 @@ import {
   normalizeWord,
   parsePosModel,
   serializePosModel,
+  tagRequiringVerb,
   tagTokens,
   trainPosModel,
   UPOS_TAGS,
@@ -79,5 +80,44 @@ describe("etiquetador POS de perceptrón promediado", () => {
 
   it("sin palabras no hay etiquetas", () => {
     expect(tagTokens(trainPosModel(corpus, { iterations: 1, seed: 1 }), [])).toEqual([]);
+  });
+});
+
+describe("tagRequiringVerb", () => {
+  /** «roja» y «verde» solo se vieron como adjetivos: sin contexto, nada parece verbo. */
+  const adjectives = [
+    ...corpus,
+    [
+      ["la", "DET"],
+      ["casa", "NOUN"],
+      ["roja", "ADJ"],
+    ],
+    [
+      ["el", "DET"],
+      ["árbol", "NOUN"],
+      ["verde", "ADJ"],
+    ],
+  ] as const;
+  // Repetido para que «el» y «la» pasen las 20 apariciones del diccionario de palabras seguras.
+  const model = trainPosModel(Array.from({ length: 10 }, () => adjectives).flat(), {
+    iterations: 8,
+    seed: 1,
+  });
+
+  it("si el etiquetado ya tiene un verbo, no lo toca", () => {
+    expect(tagRequiringVerb(model, ["el", "gato", "duerme"])).toEqual(
+      tagTokens(model, ["el", "gato", "duerme"]),
+    );
+    expect(tagRequiringVerb(model, [])).toEqual([]);
+  });
+
+  it("si no tiene ninguno, pone el verbo donde el modelo lo puntúa mejor", () => {
+    const tokens = ["la", "casa", "roja"];
+    expect(tagTokens(model, tokens)).not.toContain("VERB");
+    const tags = tagRequiringVerb(model, tokens);
+    expect(tags.filter((tag) => tag === "VERB")).toHaveLength(1);
+    // Nunca sobre una palabra del diccionario de palabras seguras, como «la».
+    expect(model.dictionary.get("la")).toBe("DET");
+    expect(tags[0]).toBe("DET");
   });
 });

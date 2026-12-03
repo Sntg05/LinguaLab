@@ -25,6 +25,8 @@ export * from "./ports/index";
 export * from "./g2p/index";
 // Geometría de rasgos del español y del inglés.
 export * from "./phonology/index";
+// Constituyentes de oraciones simples a partir de UPOS.
+export * from "./syntax/index";
 // Análisis cualitativo: códigos, segmentos, coocurrencias y acuerdo.
 export * from "./pos/index";
 export * from "./qualitative/index";

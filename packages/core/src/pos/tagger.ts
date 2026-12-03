@@ -112,13 +112,18 @@ const padded = (tokens: readonly string[]): string[] => [
   ...END,
 ];
 
-const best = (model: PosModel, features: readonly string[]): number => {
+/** Los votos de los rasgos para cada etiqueta (índice de `model.tags`). */
+const scoresFor = (model: PosModel, features: readonly string[]): Float64Array => {
   const scores = new Float64Array(model.tags.length);
   for (const feature of features) {
     const row = model.weights.get(feature);
     if (row === undefined) continue;
     for (const [tag, weight] of row) scores[tag] = (scores[tag] ?? 0) + weight;
   }
+  return scores;
+};
+
+const argmax = (scores: Float64Array): number => {
   let winner = 0;
   for (let tag = 1; tag < scores.length; tag += 1) {
     // Empate: gana la etiqueta que aparece antes en la lista, para ser estable.
@@ -127,19 +132,62 @@ const best = (model: PosModel, features: readonly string[]): number => {
   return winner;
 };
 
-/** Una etiqueta por palabra, en orden. */
-export const tagTokens = (model: PosModel, tokens: readonly string[]): string[] => {
+const best = (model: PosModel, features: readonly string[]): number =>
+  argmax(scoresFor(model, features));
+
+/**
+ * Etiqueta de izquierda a derecha y suma los votos de cada etiqueta elegida.
+ * `forced` impone una etiqueta en una posición; las demás se deciden como
+ * siempre, con esa etiqueta ya en el contexto.
+ */
+const tagScored = (
+  model: PosModel,
+  tokens: readonly string[],
+  forced?: { readonly index: number; readonly tag: number },
+): { tags: string[]; score: number } => {
   const context = padded(tokens);
   let prev: string = START[0];
   let prev2: string = START[1];
-  return tokens.map((token, index) => {
-    const known = model.dictionary.get(normalizeWord(token));
-    const tag =
-      known ?? model.tags[best(model, featuresAt(index + 2, context, token, prev, prev2))] ?? "X";
+  let score = 0;
+  const tags = tokens.map((token, index) => {
+    const known = forced?.index === index ? undefined : model.dictionary.get(normalizeWord(token));
+    let tag = known;
+    if (tag === undefined) {
+      const votes = scoresFor(model, featuresAt(index + 2, context, token, prev, prev2));
+      const chosen = forced?.index === index ? forced.tag : argmax(votes);
+      score += votes[chosen] ?? 0;
+      tag = model.tags[chosen] ?? "X";
+    }
     prev2 = prev;
     prev = tag;
     return tag;
   });
+  return { tags, score };
+};
+
+/** Una etiqueta por palabra, en orden. */
+export const tagTokens = (model: PosModel, tokens: readonly string[]): string[] =>
+  tagScored(model, tokens).tags;
+
+/**
+ * Como `tagTokens`, pero la oración tiene que tener un verbo. Sin contexto, un
+ * verbo ambiguo («come», «duerme») puede salir como adjetivo o sustantivo; si
+ * pasa, se prueba el verbo en cada palabra que no esté en el diccionario de
+ * palabras seguras, y gana la lectura con más votos del propio modelo. Lo usa
+ * el árbol de la portada: una oración sin verbo no tiene SV que dibujar.
+ */
+export const tagRequiringVerb = (model: PosModel, tokens: readonly string[]): string[] => {
+  const plain = tagScored(model, tokens);
+  if (plain.tags.some((tag) => tag === "VERB" || tag === "AUX")) return plain.tags;
+  const verb = model.tags.indexOf("VERB");
+  if (verb < 0) return plain.tags;
+  let bestReading: { tags: string[]; score: number } | null = null;
+  tokens.forEach((token, index) => {
+    if (model.dictionary.has(normalizeWord(token)) || plain.tags[index] === "PUNCT") return;
+    const reading = tagScored(model, tokens, { index, tag: verb });
+    if (bestReading === null || reading.score > bestReading.score) bestReading = reading;
+  });
+  return (bestReading as { tags: string[] } | null)?.tags ?? plain.tags;
 };
 
 /* ---------------------------------------------------------------
