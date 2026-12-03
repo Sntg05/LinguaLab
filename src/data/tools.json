@@ -29,6 +29,35 @@
       ]
     },
     {
+      "id": "feature-geometry",
+      "name": {
+        "es": "Geometría de rasgos",
+        "en": "Feature geometry"
+      },
+      "area": "fonologia",
+      "integration": "embedded",
+      "status": "stable",
+      "languages": [
+        "es",
+        "en"
+      ],
+      "notes": {
+        "es": "Árboles de geometría de rasgos de los 24 fonemas del español (con los subsistemas seseante y yeísta) y de 35 del inglés estadounidense: se construyen pregunta a pregunta, se comparan entre sí y entre lenguas, se ven los procesos de asimilación como propagación de nodos y se practica. Los árboles se descargan en SVG y PNG. Los valores que dependen del análisis llevan la marca «revisar» con su razón.",
+        "en": "Feature geometry trees for the 24 phonemes of Spanish (with the seseo and yeísmo subsystems) and 35 of American English: build them one question at a time, compare them within and across languages, see assimilation processes as node spreading, and practise. Trees download as SVG and PNG. Values that depend on the analysis are marked “check” with their reason."
+      },
+      "theory": {
+        "es": "La geometría de rasgos (Clements, 1985; revisión de McCarthy, 1988) organiza los rasgos distintivos de un segmento en nodos: los que se comportan juntos en los procesos fonológicos cuelgan del mismo nodo, y por eso una asimilación de lugar cambia todos los rasgos de lugar a la vez. El modelo es el de los cursos de fonología del español (raíz, zona laríngea, articuladores labial, coronal y dorsal, y rasgos de modo bajo la raíz); el inventario y los subsistemas del español siguen a Hualde (2013). Para el inglés se añaden [glotis extendida] y [tenso], con los valores de Hayes (2009) y Odden (2005). La herramienta enseña una convención; donde las fuentes difieren, lo dice.",
+        "en": "Feature geometry (Clements, 1985; revised by McCarthy, 1988) arranges the distinctive features of a segment under nodes: features that act together in phonological processes hang from the same node, which is why place assimilation changes every place feature at once. The model is the one taught in Spanish phonology courses (root, laryngeal zone, labial, coronal and dorsal articulators, and manner features under the root); the Spanish inventory and subsystems follow Hualde (2013). English adds [spread glottis] and [tense], with values from Hayes (2009) and Odden (2005). The tool teaches one convention; where sources differ, it says so."
+      },
+      "references": [
+        "clements1985",
+        "mccarthy1988",
+        "hualde2013",
+        "hayes2009",
+        "odden2005"
+      ]
+    },
+    {
       "id": "arboles",
       "name": {
         "es": "ArborLab",

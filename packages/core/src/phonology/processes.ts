@@ -43,6 +43,8 @@ export interface ProcessExample {
   readonly trigger: string;
   /** `ipa` del resultado: un fonema de alguna de las dos lenguas (prueba en `geometry.test.ts`). */
   readonly output: string;
+  /** Si el desencadenante va antes del segmento afectado en la palabra (asimilación progresiva). */
+  readonly triggerFirst: boolean;
   /** La forma escrita y las transcripciones, sin acento ni sílabas: solo lo que cambia. */
   readonly word: string;
   readonly before: string;
@@ -57,6 +59,7 @@ export interface ProcessExample {
 export const PROCESS_EXAMPLES: readonly ProcessExample[] = [
   {
     id: "es-un-beso",
+    triggerFirst: false,
     language: "es",
     kind: "spread-place",
     target: "n",
@@ -68,6 +71,7 @@ export const PROCESS_EXAMPLES: readonly ProcessExample[] = [
   },
   {
     id: "es-un-gato",
+    triggerFirst: false,
     language: "es",
     kind: "spread-place",
     target: "n",
@@ -79,6 +83,7 @@ export const PROCESS_EXAMPLES: readonly ProcessExample[] = [
   },
   {
     id: "es-mismo",
+    triggerFirst: false,
     language: "es",
     kind: "spread-laryngeal",
     target: "s",
@@ -90,6 +95,7 @@ export const PROCESS_EXAMPLES: readonly ProcessExample[] = [
   },
   {
     id: "en-impossible",
+    triggerFirst: false,
     language: "en",
     kind: "spread-place",
     target: "n",
@@ -101,6 +107,7 @@ export const PROCESS_EXAMPLES: readonly ProcessExample[] = [
   },
   {
     id: "en-ten-cats",
+    triggerFirst: false,
     language: "en",
     kind: "spread-place",
     target: "n",
@@ -112,6 +119,7 @@ export const PROCESS_EXAMPLES: readonly ProcessExample[] = [
   },
   {
     id: "en-cats",
+    triggerFirst: true,
     language: "en",
     kind: "spread-laryngeal",
     target: "z",
@@ -123,6 +131,7 @@ export const PROCESS_EXAMPLES: readonly ProcessExample[] = [
   },
   {
     id: "en-kissed",
+    triggerFirst: true,
     language: "en",
     kind: "spread-laryngeal",
     target: "d",

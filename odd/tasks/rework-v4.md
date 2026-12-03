@@ -120,7 +120,7 @@ Se preguntan de a una, al empezar la fase que las necesita.
 | T16 | S14 | Etiquetado POS (UPOS) en la estación: perceptrón promediado entrenado con UD AnCora (es) y EWT (en), medido con sus conjuntos de prueba; modelo servido bajo demanda | inline | hecha (L56) | commit de L56 |
 | T17 | S14 | NER | — | pendiente: falta un corpus de entidades con licencia abierta verificada | — |
 | T18 | S15 | Modelo de geometría de rasgos en el núcleo (aplanado, diferencias, pasos del constructor, buena formación, propagación y desasociación) e inventarios del español y del inglés con sus pruebas | inline | hecha (L59) | commit de L59 |
-| T19 | S15 | Página `/rasgos` (es y en): Aprende, Construye, Explora, Procesos, Practica, Fuentes; teoría y referencias; e2e y axe | inline | pendiente | — |
+| T19 | S15 | Página `/rasgos` (es y en): Aprende, Construye, Explora, Procesos, Practica, Fuentes; teoría y referencias; e2e y axe | inline | hecha (L60) | commit de L60 |
 | T10 | S1–S14 | Puerta completa, verificación independiente, traspaso | verificador | hecha (L57); falta la decisión del dueño de fusionar | commit de L57 |
 
 ## Log
@@ -693,3 +693,13 @@ Se preguntan de a una, al empezar la fase que las necesita.
   vocales con la misma convención por clase; añade [glotis extendida] (/h/, sin nodo de lugar) y [tenso]
   bajo [dorsal]. La prueba de unicidad decidió dos cosas: /ɾ/ y /r/ solo se separan por [continuo], y /j w/
   solo por no especificar [tenso] frente a /i u/ (su diferencia real es la posición en la sílaba).
+- **L60 (2026-12-03). T19: página `/rasgos` en español e inglés.** Seis pestañas (Aprende, Construye,
+  Explora y compara, Procesos, Practica, Fuentes); sin JavaScript se ven todas seguidas. Textos de rasgos y
+  fonemas en `src/data/geometry/` (un idioma por página, ADR 0004); la disposición del árbol es una función
+  pura con prueba de que ningún rótulo pisa a otro en los 59 fonemas y el esquema general; los colores van
+  como atributos `var(--…)` para que la descarga SVG/PNG de ArborLab los resuelva. Mejoras sobre el
+  artifact: el inglés, la comparación entre lenguas, la sección Procesos (siete ejemplos: un beso, un
+  gato, mismo, impossible, ten cats, cats, kissed) y la exportación. `feature-geometry` en `tools.json` con
+  teoría y cinco referencias verificadas. Puertas: `verify:all` en verde; e2e completa 270 de 272, las dos
+  que fallaron contaban las fichas del catálogo y se actualizaron (una herramienta más); `catalogo.spec.ts`
+  y `geometry.spec.ts` en verde después.

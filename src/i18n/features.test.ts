@@ -5,6 +5,8 @@ import { acousticEn } from "./messages/features/acoustic.en";
 import { acousticEs } from "./messages/features/acoustic.es";
 import { compareEn } from "./messages/features/compare.en";
 import { compareEs } from "./messages/features/compare.es";
+import { geometryEn } from "./messages/features/geometry.en";
+import { geometryEs } from "./messages/features/geometry.es";
 import { posEn } from "./messages/features/pos.en";
 import { posEs } from "./messages/features/pos.es";
 import { elanEn } from "./messages/features/elan.en";
@@ -39,6 +41,7 @@ const MODULES = [
   { name: "qualitative", prefix: "qual.", es: qualitativeEs, en: qualitativeEn },
   { name: "compare", prefix: "cmp.", es: compareEs, en: compareEn },
   { name: "pos", prefix: "pos.", es: posEs, en: posEn },
+  { name: "geometry", prefix: "geo.", es: geometryEs, en: geometryEn },
   { name: "statistics", prefix: "stats.", es: statisticsEs, en: statisticsEn },
 ] as const;
 

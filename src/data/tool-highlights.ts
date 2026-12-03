@@ -52,6 +52,14 @@ export const TOOL_HIGHLIGHTS: Readonly<Record<string, ToolHighlight>> = {
     sample: "/ˈkasa/",
     sampleKind: "ipa",
   },
+  "feature-geometry": {
+    summary: {
+      es: "Fonemas del español y del inglés como árboles de rasgos: constrúyelos, compáralos y mira los procesos como propagación de nodos.",
+      en: "Spanish and English phonemes as feature trees: build them, compare them and see processes as node spreading.",
+    },
+    sample: "[+coronal]",
+    sampleKind: "mono",
+  },
   arboles: {
     summary: {
       es: "Árboles de constituyentes, dependencias, X-barra y estructuras de datos, exportables a SVG, Newick y CoNLL-U.",

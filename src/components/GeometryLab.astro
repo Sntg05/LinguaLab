@@ -1,0 +1,340 @@
+---
+/**
+ * GeometryLab: árboles de geometría de rasgos del español y del inglés.
+ *
+ * Nace del artifact «Árboles de rasgos del español» (S15): conserva sus cinco
+ * secciones y añade el inglés, la comparación entre lenguas y una sección de
+ * procesos. Aquí se decide la estructura y se escribe desde el servidor todo lo
+ * que no cambia (Aprende y Fuentes, con los ejemplos de cada rasgo calculados de
+ * los inventarios del núcleo); `src/scripts/rasgos/` dibuja lo interactivo sobre
+ * los ganchos `data-geo-*`.
+ *
+ * Sin JavaScript se ven todas las secciones seguidas; con él, como pestañas.
+ */
+import {
+  englishInventory,
+  PROCESS_EXAMPLES,
+  spanishInventory,
+  type InventoryLanguage,
+} from "@lingualab/core";
+import {
+  COMMON_ERRORS,
+  FEATURE_TEXT,
+  type FeatureKey,
+  PROCESS_KIND_TEXT,
+  SEGMENT_TEXT,
+  TREE_PARTS,
+} from "../data/geometry/content";
+import { geometryPayload } from "../data/geometry/payload";
+import { t, type Locale } from "../i18n";
+import { featureExamples } from "../scripts/rasgos/rules";
+import { GEOMETRY_STRING_KEYS } from "../scripts/rasgos/strings";
+import "../styles/features/geometry.css";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const runtimeStrings = Object.fromEntries(GEOMETRY_STRING_KEYS.map((key) => [key, t(locale, key)]));
+
+const INVENTORIES: Record<InventoryLanguage, ReturnType<typeof spanishInventory>> = {
+  es: spanishInventory(),
+  en: englishInventory(),
+};
+const LANGUAGES: InventoryLanguage[] = ["es", "en"];
+const languageName = (language: InventoryLanguage) => t(locale, language === "es" ? "geo.inventory.es" : "geo.inventory.en");
+
+const GLOSSARY: FeatureKey[] = [
+  "consonantal",
+  "sonorant",
+  "voice",
+  "spreadGlottis",
+  "labial",
+  "round",
+  "coronal",
+  "anterior",
+  "distributed",
+  "dorsal",
+  "high",
+  "low",
+  "back",
+  "tense",
+  "continuant",
+  "strident",
+  "lateral",
+  "nasal",
+];
+const NODES = new Set<string>(["labial", "coronal", "dorsal"]);
+const list = (items: readonly string[]) => (items.length > 0 ? items.join(" ") : t(locale, "geo.learn.none"));
+
+const reviewNotes = LANGUAGES.map((language) => ({
+  language,
+  items: INVENTORIES[language].flatMap((segment) =>
+    (SEGMENT_TEXT[language][segment.id]?.notes ?? [])
+      .filter((note) => note.kind === "review")
+      .map((note) => ({ ipa: segment.ipa, text: note.text[locale] })),
+  ),
+}));
+
+const TABS = [
+  { id: "learn", label: "geo.tab.learn" },
+  { id: "build", label: "geo.tab.build" },
+  { id: "explore", label: "geo.tab.explore" },
+  { id: "processes", label: "geo.tab.processes" },
+  { id: "practice", label: "geo.tab.practice" },
+  { id: "sources", label: "geo.tab.sources" },
+] as const;
+---
+
+<section
+  class="section"
+  data-geo
+  data-geo-locale={locale}
+  data-geo-payload={JSON.stringify(geometryPayload(locale))}
+  data-geo-strings={JSON.stringify(runtimeStrings)}
+>
+  <div class="shell">
+    <div class="u-section-head">
+      <span class="eyebrow">{t(locale, "geo.eyebrow")}</span>
+      <h1>{t(locale, "geo.title")}</h1>
+      <p class="u-lead">{t(locale, "geo.sub")}</p>
+      <p class="callout callout--warn">{t(locale, "geo.review")}</p>
+    </div>
+
+    <div class="geo-controls">
+      <fieldset class="geo-language">
+        <legend>{t(locale, "geo.inventory.legend")}</legend>
+        {
+          LANGUAGES.map((language) => (
+            <label class="geo-radio">
+              <input type="radio" name="geo-language" value={language} data-geo-language checked={language === locale} />
+              <span>{languageName(language)}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <div class="geo-spanish" data-geo-spanish-options hidden={locale !== "es"}>
+        <label class="geo-select">
+          <span>{t(locale, "geo.sub.fricatives")}</span>
+          <select data-geo-seseo>
+            <option value="distinction">{t(locale, "geo.sub.distinction")}</option>
+            <option value="seseo">{t(locale, "geo.sub.seseo")}</option>
+          </select>
+        </label>
+        <label class="geo-select">
+          <span>{t(locale, "geo.sub.laterals")}</span>
+          <select data-geo-yeismo>
+            <option value="lleismo">{t(locale, "geo.sub.lleismo")}</option>
+            <option value="yeismo">{t(locale, "geo.sub.yeismo")}</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="tabs geo-tabs" role="tablist" aria-label={t(locale, "geo.tabs")} data-geo-tabs hidden>
+      {
+        TABS.map((tab, index) => (
+          <button
+            class="tabs__tab"
+            type="button"
+            role="tab"
+            id={`geo-tab-${tab.id}`}
+            aria-controls={`geo-panel-${tab.id}`}
+            aria-selected={index === 0 ? "true" : "false"}
+            tabindex={index === 0 ? "0" : "-1"}
+            data-geo-tab={tab.id}
+          >
+            {t(locale, tab.label)}
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="u-visually-hidden" role="status" data-geo-live></p>
+
+    <!-- ---------------- Aprende ---------------- -->
+    <section class="geo-panel" id="geo-panel-learn" aria-labelledby="geo-tab-learn" data-geo-panel="learn">
+      <h2>{t(locale, "geo.learn.title")}</h2>
+      <p class="geo-prose">{t(locale, "geo.learn.p1")}</p>
+      <p class="geo-prose">{t(locale, "geo.learn.p2")}</p>
+      <div class="geo-split geo-split--stack">
+        <figure class="geo-figure">
+          <div class="geo-svg-box" data-geo-general></div>
+          <figcaption class="geo-caption">{t(locale, "geo.learn.generalCaption")}</figcaption>
+        </figure>
+        <div class="geo-card" data-geo-general-info></div>
+      </div>
+
+      <h3>{t(locale, "geo.learn.parts")}</h3>
+      <div class="geo-grid">
+        {
+          TREE_PARTS.map((part) => (
+            <div class="geo-card">
+              <h4>{part.title[locale]}</h4>
+              <p>{part.body[locale]}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <h3>{t(locale, "geo.learn.glossary")}</h3>
+      <p class="geo-muted">{t(locale, "geo.learn.glossaryLead")}</p>
+      <div class="geo-grid geo-grid--wide">
+        {
+          GLOSSARY.map((key) => {
+            const text = FEATURE_TEXT[key];
+            const isNode = NODES.has(key);
+            return (
+              <div class="geo-card">
+                <h4>{isNode ? `[${text.name[locale]}]` : `[±${text.name[locale]}]`}</h4>
+                <p class="geo-muted">{text.zone[locale]}</p>
+                <p>{text.definition[locale]}</p>
+                <dl class="geo-dl">
+                  {LANGUAGES.map((language) => {
+                    const examples = featureExamples(INVENTORIES[language], key);
+                    return (
+                      <div>
+                        <dt>{languageName(language)}</dt>
+                        <dd>
+                          {isNode ? (
+                            <span>
+                              {t(locale, "geo.learn.with")}: <span class="ipa">{list(examples.carriers)}</span>
+                            </span>
+                          ) : (
+                            <span>
+                              + <span class="ipa">{list(examples.plus)}</span> · − <span class="ipa">{list(examples.minus)}</span>
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <h3>{t(locale, "geo.learn.errors")}</h3>
+      <ul class="geo-list">{COMMON_ERRORS.map((error) => <li>{error[locale]}</li>)}</ul>
+      <button class="btn btn--primary" type="button" data-geo-goto="build">{t(locale, "geo.learn.start")}</button>
+    </section>
+
+    <!-- ---------------- Construye ---------------- -->
+    <section class="geo-panel" id="geo-panel-build" aria-labelledby="geo-tab-build" data-geo-panel="build">
+      <h2>{t(locale, "geo.build.title")}</h2>
+      <p class="geo-muted">{t(locale, "geo.build.lead")}</p>
+      <div class="geo-picker" data-geo-build-picker></div>
+      <div class="geo-split">
+        <figure class="geo-figure">
+          <div class="geo-svg-box" data-geo-build-tree></div>
+          <figcaption class="geo-caption" data-geo-build-caption></figcaption>
+        </figure>
+        <div class="geo-card" data-geo-build-card></div>
+      </div>
+    </section>
+
+    <!-- ---------------- Explora ---------------- -->
+    <section class="geo-panel" id="geo-panel-explore" aria-labelledby="geo-tab-explore" data-geo-panel="explore">
+      <h2>{t(locale, "geo.explore.title")}</h2>
+      <p class="geo-muted">{t(locale, "geo.explore.lead")}</p>
+      <div class="geo-picker" data-geo-explore-picker></div>
+      <div class="geo-row">
+        <label class="geo-check">
+          <input type="checkbox" data-geo-compare />
+          <span>{t(locale, "geo.explore.compare")}</span>
+        </label>
+        <label class="geo-select" data-geo-second-field hidden>
+          <span>{t(locale, "geo.explore.second")}</span>
+          <select data-geo-second></select>
+        </label>
+      </div>
+      <div class="geo-split">
+        <div>
+          <div class="geo-svg-box geo-svg-stack" data-geo-explore-tree></div>
+          <div class="geo-row">
+            <button class="btn btn--quiet" type="button" data-geo-export="svg">{t(locale, "geo.explore.svg")}</button>
+            <button class="btn btn--quiet" type="button" data-geo-export="png">{t(locale, "geo.explore.png")}</button>
+            <button class="btn btn--quiet" type="button" data-geo-export="copy">{t(locale, "geo.explore.copy")}</button>
+          </div>
+          <p class="geo-muted" role="status" data-geo-export-status></p>
+        </div>
+        <div class="geo-card" data-geo-explore-card></div>
+      </div>
+    </section>
+
+    <!-- ---------------- Procesos ---------------- -->
+    <section class="geo-panel" id="geo-panel-processes" aria-labelledby="geo-tab-processes" data-geo-panel="processes">
+      <h2>{t(locale, "geo.proc.title")}</h2>
+      <p class="geo-prose">{t(locale, "geo.proc.lead")}</p>
+      <label class="geo-select">
+        <span>{t(locale, "geo.proc.choose")}</span>
+        <select data-geo-process>
+          {
+            LANGUAGES.map((language) => (
+              <optgroup label={languageName(language)}>
+                {PROCESS_EXAMPLES.filter((example) => example.language === language).map((example) => (
+                  <option value={example.id}>
+                    {example.word}: {example.before} → {example.after} ({PROCESS_KIND_TEXT[example.kind].name[locale]})
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+      </label>
+      <div class="geo-split geo-split--stack">
+        <figure class="geo-figure">
+          <div class="geo-svg-box" data-geo-process-diagram></div>
+          <figcaption class="geo-caption">{t(locale, "geo.proc.legend")}</figcaption>
+        </figure>
+        <div class="geo-card" data-geo-process-card></div>
+      </div>
+      <div class="geo-pair" data-geo-process-trees></div>
+    </section>
+
+    <!-- ---------------- Practica ---------------- -->
+    <section class="geo-panel" id="geo-panel-practice" aria-labelledby="geo-tab-practice" data-geo-panel="practice">
+      <h2>{t(locale, "geo.practice.title")}</h2>
+      <p class="geo-muted">{t(locale, "geo.practice.lead")}</p>
+      <div class="geo-row">
+        <button class="btn btn--quiet" type="button" aria-pressed="true" data-geo-practice-mode="fill">
+          {t(locale, "geo.practice.fill")}
+        </button>
+        <button class="btn btn--quiet" type="button" aria-pressed="false" data-geo-practice-mode="guess">
+          {t(locale, "geo.practice.guess")}
+        </button>
+      </div>
+      <div data-geo-practice-area></div>
+    </section>
+
+    <!-- ---------------- Fuentes ---------------- -->
+    <section class="geo-panel" id="geo-panel-sources" aria-labelledby="geo-tab-sources" data-geo-panel="sources">
+      <h2>{t(locale, "geo.sources.title")}</h2>
+      <p class="geo-prose">{t(locale, "geo.sources.p1")}</p>
+      <p class="geo-prose">{t(locale, "geo.sources.p2")}</p>
+      <h3>{t(locale, "geo.sources.reviewTitle")}</h3>
+      {
+        reviewNotes.map((group) => (
+          <div>
+            <h4>{languageName(group.language)}</h4>
+            <ul class="geo-list">
+              {group.items.map((item) => (
+                <li>
+                  <strong class="ipa">/{item.ipa}/</strong> {item.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <p class="callout">{t(locale, "geo.sources.disclaimer")}</p>
+    </section>
+  </div>
+</section>
+
+<script>
+  import "../scripts/rasgos/index";
+</script>

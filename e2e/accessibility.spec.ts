@@ -67,6 +67,8 @@ const PUBLIC_PAGES: readonly { readonly path: string; readonly name: string }[] 
   { path: "/ortografia", name: "editor de tablas (espanol)" },
   { path: "/en/ortografia", name: "editor de tablas (ingles)" },
   { path: "/fonemizador", name: "fonemizador (espanol)" },
+  { path: "/rasgos", name: "geometria de rasgos (espanol)" },
+  { path: "/en/rasgos", name: "geometria de rasgos (ingles)" },
   { path: "/en/fonemizador", name: "fonemizador (ingles)" },
   { path: "/catalogo", name: "catalogo (espanol)" },
   { path: "/en/catalogo", name: "catalogo (ingles)" },
