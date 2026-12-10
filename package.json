@@ -55,28 +55,28 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@astrojs/sitemap": "3.7.5",
-    "@axe-core/playwright": "4.14.0",
-    "@biomejs/biome": "2.6.3",
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource/noto-sans": "^5.3.0",
-    "@playwright/test": "1.64.1",
-    "astro": "7.4.12",
-    "dependency-cruiser": "18.7.0",
+    "@astrojs/sitemap": "3.7.7",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/noto-sans": "^5.3.1",
+    "@playwright/test": "1.65.2",
+    "astro": "7.4.14",
+    "dependency-cruiser": "18.9.0",
     "happy-dom": "21.0.4",
     "husky": "9.1.7",
-    "lint-staged": "17.6.0",
-    "pyodide": "314.0.7",
+    "lint-staged": "17.7.0",
+    "pyodide": "314.0.8",
     "typescript": "6.0.3",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
   },
   "dependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
-    "@fontsource-variable/bricolage-grotesque": "5.3.0"
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "5.3.1"
   }
 }
